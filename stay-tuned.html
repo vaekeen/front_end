@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <link rel="icon" type="image/png" href="./assets/icon.png">
+  <title>STAY TUNED</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-1: #0a0e27; /* Deep blue-black */
+      --bg-2: #1a1a2e; /* Deep purple-black */
+      --bg-3: #16213e; /* Deep blue */
+      --neon-cyan: #00f0ff; /* Cyan neon */
+      --neon-pink: #ff00f5; /* Pink neon */
+      --neon-purple: #9d4edd; /* Purple neon */
+      --neon-blue: #4361ee; /* Blue neon */
+      --orange-1: #ffa500; /* Soft streetlight orange */
+      --orange-2: #ff8800; /* Warm orange */
+      --orange-3: #ff7700; /* Slightly darker orange */
+      --orange-glow: rgba(255, 165, 0, 0.5); /* Soft orange glow */
+      --glow: rgba(255, 165, 0, 0.45);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      height: 100%;
+    }
+    body {
+      margin: 0;
+      font-family: 'Press Start 2P', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color: #fff;
+      background: 
+        radial-gradient(ellipse at top, rgba(157, 78, 221, 0.15), transparent),
+        linear-gradient(135deg, var(--bg-1) 0%, var(--bg-2) 50%, var(--bg-3) 100%);
+      background-size: 100% 100%, 200% 200%;
+      animation: bgFlow 16s ease-in-out infinite;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      position: relative;
+    }
+    @keyframes bgFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Holographic grid background */
+    .fx-grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background-image: 
+        linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(rgba(157, 78, 221, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(157, 78, 221, 0.02) 1px, transparent 1px);
+      background-size: 50px 50px, 50px 50px, 200px 200px, 200px 200px;
+      background-position: 0 0, 0 0, 25px 25px, 25px 25px;
+      animation: gridMove 20s linear infinite;
+    }
+    @keyframes gridMove {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(50px, 50px); }
+    }
+
+    /* Scanlines and noise overlay */
+    .fx-scanlines::before, .fx-scanlines::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .fx-scanlines::before {
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(0, 240, 255, 0.04) 0px,
+        rgba(0, 240, 255, 0.04) 1px,
+        transparent 2px,
+        transparent 4px
+      );
+      mix-blend-mode: screen;
+    }
+    .fx-scanlines::after {
+      background-image: radial-gradient(rgba(255, 0, 111, 0.06) 1px, transparent 1px);
+      background-size: 3px 3px;
+      opacity: .4;
+    }
+
+    /* Circuit board line decoration */
+    .cyber-lines {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .line {
+      position: absolute;
+      background: linear-gradient(90deg, transparent, var(--neon-cyan), transparent);
+      opacity: 0.3;
+      animation: lineMove 8s linear infinite;
+    }
+    .line-1 { width: 2px; height: 100%; left: 15%; animation-delay: 0s; }
+    .line-2 { width: 100%; height: 2px; top: 25%; animation-delay: 2s; background: linear-gradient(0deg, transparent, var(--neon-pink), transparent); }
+    .line-3 { width: 2px; height: 100%; right: 20%; animation-delay: 4s; background: linear-gradient(180deg, transparent, var(--neon-purple), transparent); }
+    @keyframes lineMove {
+      0% { transform: translateX(-50px) translateY(-50px); opacity: 0; }
+      50% { opacity: 0.3; }
+      100% { transform: translateX(50px) translateY(50px); opacity: 0; }
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 24px;
+    }
+
+    .pixel-text {
+      font-size: clamp(28px, 8vw, 120px);
+      line-height: 1.05;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      /* Soft streetlight orange gradient text */
+      background: linear-gradient(135deg, var(--orange-1), #ff9500, var(--orange-2), var(--orange-3));
+      background-size: 200% 200%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      /* Soft edge glow - night streetlight effect */
+      filter: drop-shadow(0 0 3px rgba(255, 180, 80, 0.6)) 
+              drop-shadow(0 0 6px rgba(255, 165, 0, 0.5))
+              drop-shadow(0 0 12px rgba(255, 150, 0, 0.4)) 
+              drop-shadow(0 0 20px rgba(255, 135, 0, 0.3))
+              drop-shadow(0 0 28px rgba(255, 120, 0, 0.25))
+              saturate(1.1) brightness(0.95);
+      image-rendering: pixelated;
+      position: relative;
+      animation: 
+        shimmer 3.2s ease-in-out infinite, 
+        jitter 6s ease-in-out infinite,
+        gradientShift 8s ease-in-out infinite,
+        glitch 12s linear infinite,
+        edgeErode 15s ease-in-out infinite;
+    }
+
+      /* Glitch effect */
+    @keyframes glitch {
+      0%, 90%, 100% { 
+        transform: translate(0);
+        text-shadow:
+          0 0 8px var(--orange-glow),
+          0 0 16px rgba(255, 150, 0, 0.4),
+          2px 0 #000, -2px 0 #000, 0 2px #000, 0 -2px #000;
+      }
+      91% {
+        transform: translate(-2px, 1px);
+        text-shadow:
+          0 0 12px var(--orange-glow),
+          0 0 20px rgba(255, 140, 0, 0.5),
+          -2px 0 rgba(255, 150, 0, 0.6), 2px 0 rgba(255, 165, 0, 0.6),
+          0 2px #000, 0 -2px #000;
+      }
+      92% {
+        transform: translate(2px, -1px);
+        text-shadow:
+          0 0 12px rgba(255, 140, 0, 0.5),
+          0 0 20px var(--orange-glow),
+          2px 0 rgba(255, 165, 0, 0.6), -2px 0 rgba(255, 150, 0, 0.6),
+          0 2px #000, 0 -2px #000;
+      }
+      93% {
+        transform: translate(-1px, 0);
+        text-shadow:
+          0 0 12px rgba(255, 150, 0, 0.4),
+          0 0 20px var(--orange-glow),
+          1px 0 rgba(255, 140, 0, 0.6), -1px 0 rgba(255, 165, 0, 0.6),
+          0 2px #000, 0 -2px #000;
+      }
+      94% {
+        transform: translate(0);
+      }
+    }
+
+    /* Gradient flow */
+    @keyframes gradientShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    /* Flicker and jitter */
+    @keyframes shimmer {
+      0%, 100% { 
+        filter: drop-shadow(0 0 3px rgba(255, 180, 80, 0.6)) 
+                drop-shadow(0 0 6px rgba(255, 165, 0, 0.5)) 
+                drop-shadow(0 0 12px rgba(255, 150, 0, 0.4))
+                drop-shadow(0 0 20px rgba(255, 135, 0, 0.3))
+                saturate(1.1) brightness(0.95); 
+      }
+      50% { 
+        filter: drop-shadow(0 0 5px rgba(255, 185, 85, 0.7)) 
+                drop-shadow(0 0 10px rgba(255, 170, 0, 0.6)) 
+                drop-shadow(0 0 18px rgba(255, 155, 0, 0.5))
+                drop-shadow(0 0 26px rgba(255, 140, 0, 0.35))
+                saturate(1.15) brightness(1); 
+      }
+    }
+    @keyframes jitter {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-1px); }
+    }
+
+    /* Neon border glow */
+    .pixel-text::before {
+      content: 'STAY TUNED';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--orange-1), #ff9500, var(--orange-2));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: blur(8px);
+      opacity: 0.4;
+      z-index: -1;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 0.3; transform: scale(1.02); }
+      50% { opacity: 0.5; transform: scale(1.05); }
+    }
+
+    /* Mosaic block erosion effect */
+    .pixel-text::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      z-index: -2;
+      background: 
+        /* Random pixel blocks - simulate eroded edges (soft streetlight color) */
+        radial-gradient(circle at 5% 10%, transparent 0, transparent 2px, rgba(255, 185, 85, 0.25) 2px, rgba(255, 185, 85, 0.25) 4px, transparent 4px),
+        radial-gradient(circle at 15% 25%, transparent 0, transparent 2px, rgba(255, 170, 70, 0.3) 2px, rgba(255, 170, 70, 0.3) 4px, transparent 4px),
+        radial-gradient(circle at 25% 15%, transparent 0, transparent 2px, rgba(255, 160, 60, 0.2) 2px, rgba(255, 160, 60, 0.2) 4px, transparent 4px),
+        radial-gradient(circle at 35% 30%, transparent 0, transparent 2px, rgba(255, 185, 85, 0.25) 2px, rgba(255, 185, 85, 0.25) 4px, transparent 4px),
+        radial-gradient(circle at 45% 20%, transparent 0, transparent 2px, rgba(255, 170, 70, 0.3) 2px, rgba(255, 170, 70, 0.3) 4px, transparent 4px),
+        radial-gradient(circle at 55% 35%, transparent 0, transparent 2px, rgba(255, 160, 60, 0.2) 2px, rgba(255, 160, 60, 0.2) 4px, transparent 4px),
+        radial-gradient(circle at 65% 25%, transparent 0, transparent 2px, rgba(255, 185, 85, 0.25) 2px, rgba(255, 185, 85, 0.25) 4px, transparent 4px),
+        radial-gradient(circle at 75% 40%, transparent 0, transparent 2px, rgba(255, 170, 70, 0.3) 2px, rgba(255, 170, 70, 0.3) 4px, transparent 4px),
+        radial-gradient(circle at 85% 30%, transparent 0, transparent 2px, rgba(255, 160, 60, 0.2) 2px, rgba(255, 160, 60, 0.2) 4px, transparent 4px),
+        radial-gradient(circle at 95% 45%, transparent 0, transparent 2px, rgba(255, 185, 85, 0.25) 2px, rgba(255, 185, 85, 0.25) 4px, transparent 4px),
+        /* Bottom edge pixel blocks */
+        radial-gradient(circle at 8% 85%, transparent 0, transparent 2px, rgba(255, 170, 70, 0.25) 2px, rgba(255, 170, 70, 0.25) 4px, transparent 4px),
+        radial-gradient(circle at 18% 90%, transparent 0, transparent 2px, rgba(255, 185, 85, 0.3) 2px, rgba(255, 185, 85, 0.3) 4px, transparent 4px),
+        radial-gradient(circle at 28% 88%, transparent 0, transparent 2px, rgba(255, 160, 60, 0.2) 2px, rgba(255, 160, 60, 0.2) 4px, transparent 4px),
+        radial-gradient(circle at 38% 92%, transparent 0, transparent 2px, rgba(255, 170, 70, 0.25) 2px, rgba(255, 170, 70, 0.25) 4px, transparent 4px),
+        radial-gradient(circle at 48% 86%, transparent 0, transparent 2px, rgba(255, 185, 85, 0.3) 2px, rgba(255, 185, 85, 0.3) 4px, transparent 4px),
+        radial-gradient(circle at 58% 90%, transparent 0, transparent 2px, rgba(255, 160, 60, 0.2) 2px, rgba(255, 160, 60, 0.2) 4px, transparent 4px),
+        radial-gradient(circle at 68% 88%, transparent 0, transparent 2px, rgba(255, 170, 70, 0.25) 2px, rgba(255, 170, 70, 0.25) 4px, transparent 4px),
+        radial-gradient(circle at 78% 92%, transparent 0, transparent 2px, rgba(255, 185, 85, 0.3) 2px, rgba(255, 185, 85, 0.3) 4px, transparent 4px),
+        radial-gradient(circle at 88% 86%, transparent 0, transparent 2px, rgba(255, 160, 60, 0.2) 2px, rgba(255, 160, 60, 0.2) 4px, transparent 4px),
+        radial-gradient(circle at 98% 90%, transparent 0, transparent 2px, rgba(255, 170, 70, 0.25) 2px, rgba(255, 170, 70, 0.25) 4px, transparent 4px);
+      background-size: 100% 100%;
+      filter: blur(1px);
+      mix-blend-mode: screen;
+      opacity: 0.5;
+      animation: pixelErode 18s ease-in-out infinite;
+    }
+    @keyframes pixelErode {
+      0%, 100% { 
+        transform: scale(1);
+        opacity: 0.4;
+      }
+      25% { 
+        transform: scale(1.02) translateX(1px);
+        opacity: 0.6;
+      }
+      50% { 
+        transform: scale(1.01) translateY(1px);
+        opacity: 0.5;
+      }
+      75% { 
+        transform: scale(1.02) translateX(-1px);
+        opacity: 0.6;
+      }
+    }
+
+    /* Edge erosion animation */
+    @keyframes edgeErode {
+      0%, 100% {
+        filter: drop-shadow(0 0 3px rgba(255, 180, 80, 0.6)) 
+                drop-shadow(0 0 6px rgba(255, 165, 0, 0.5))
+                drop-shadow(0 0 12px rgba(255, 150, 0, 0.4)) 
+                drop-shadow(0 0 20px rgba(255, 135, 0, 0.3))
+                drop-shadow(0 0 28px rgba(255, 120, 0, 0.25))
+                saturate(1.1) brightness(0.95);
+      }
+      50% {
+        filter: drop-shadow(0 0 5px rgba(255, 185, 85, 0.7)) 
+                drop-shadow(0 0 10px rgba(255, 170, 0, 0.6))
+                drop-shadow(0 0 18px rgba(255, 155, 0, 0.5)) 
+                drop-shadow(0 0 26px rgba(255, 140, 0, 0.35))
+                drop-shadow(0 0 32px rgba(255, 130, 0, 0.3))
+                saturate(1.15) brightness(1);
+      }
+    }
+
+    /* Cyber particle decoration */
+    .particles { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+    .p { 
+      position: absolute; 
+      width: 8px; 
+      height: 8px; 
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--neon-cyan), var(--neon-pink)); 
+      box-shadow: 
+        0 0 10px var(--neon-cyan),
+        0 0 20px var(--neon-pink),
+        0 0 30px var(--neon-purple); 
+      opacity: .9; 
+      image-rendering: pixelated;
+      filter: blur(1px);
+    }
+    .p:nth-child(1) { left: 12%; top: 30%; animation: float 9s ease-in-out infinite; background: radial-gradient(circle, var(--neon-cyan), transparent); }
+    .p:nth-child(2) { left: 78%; top: 40%; animation: float 8s 1s ease-in-out infinite; background: radial-gradient(circle, var(--neon-pink), transparent); }
+    .p:nth-child(3) { left: 20%; top: 75%; animation: float 7s .5s ease-in-out infinite; background: radial-gradient(circle, var(--neon-purple), transparent); }
+    .p:nth-child(4) { left: 60%; top: 20%; animation: float 10s 1.5s ease-in-out infinite; background: radial-gradient(circle, var(--neon-cyan), transparent); }
+    .p:nth-child(5) { left: 85%; top: 75%; animation: float 11s .2s ease-in-out infinite; background: radial-gradient(circle, var(--neon-pink), transparent); }
+    @keyframes float {
+      0%, 100% { transform: translateY(0) translateX(0) scale(1); opacity: .7; }
+      50% { transform: translateY(-25px) translateX(10px) scale(1.2); opacity: 1; }
+    }
+
+    /* Button/hint (optional) */
+    .hint { 
+      margin-top: 108px; 
+      font-size: clamp(21px, 3.75vw, 30px); 
+      letter-spacing: .5px; 
+      opacity: .85;
+      color: var(--neon-cyan);
+      text-shadow: 
+        0 0 8px var(--neon-cyan),
+        0 0 16px var(--neon-pink);
+      animation: hintPulse 3s ease-in-out infinite;
+    }
+    @keyframes hintPulse {
+      0%, 100% { opacity: .75; text-shadow: 0 0 8px var(--neon-cyan), 0 0 16px var(--neon-pink); }
+      50% { opacity: 1; text-shadow: 0 0 12px var(--neon-cyan), 0 0 24px var(--neon-pink); }
+    }
+
+    /* Matrix rain effect (background decoration) */
+    .matrix-rain {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.45;
+      overflow: hidden;
+    }
+    .matrix-char {
+      position: absolute;
+      font-size: 14px;
+      font-family: 'Courier New', monospace;
+      animation: fall linear infinite;
+      /* Color and shadow are set dynamically by JavaScript */
+    }
+    @keyframes fall {
+      to { transform: translateY(100vh); opacity: 0; }
+    }
+  </style>
+</head>
+<body class="fx-scanlines">
+  <div class="fx-grid"></div>
+  <div class="cyber-lines">
+    <div class="line line-1"></div>
+    <div class="line line-2"></div>
+    <div class="line line-3"></div>
+  </div>
+  <div class="matrix-rain" id="matrix"></div>
+  <div class="particles">
+    <div class="p"></div>
+    <div class="p"></div>
+    <div class="p"></div>
+    <div class="p"></div>
+    <div class="p"></div>
+  </div>
+  <div class="wrap">
+    <div class="pixel-text">STAY TUNED</div>
+    <div class="hint">The big one is coming</div>
+  </div>
+  <script>
+    // Matrix rain effect generation
+    const matrix = document.getElementById('matrix');
+    const chars = '01XABCDEFSATOSHINAKAMOTO';
+    const nums = '0123456789';
+    const allChars = chars + nums;
+    const maxDrops = 50; // Limit the number of simultaneous characters
+    
+    function createDrop() {
+      // Limit character count to prevent performance issues
+      const currentDrops = matrix.children.length;
+      if (currentDrops >= maxDrops) {
+        return; // Skip generation if too many characters
+      }
+      
+      const drop = document.createElement('div');
+      drop.className = 'matrix-char';
+      drop.textContent = allChars[Math.floor(Math.random() * allChars.length)];
+      drop.style.left = Math.random() * 100 + '%';
+      // Duration range: 3-6 seconds, faster (smaller duration) = brighter
+      const duration = Math.random() * 3 + 3; // 3-6 seconds
+      const animationDelay = Math.random() * 2; // 0-2 seconds delay
+      drop.style.animationDuration = duration + 's';
+      drop.style.animationDelay = animationDelay + 's';
+      drop.style.fontSize = 16 + 'px';
+      // Calculate brightness based on speed: fastest(3s) = brightest(1), slowest(6s) = lowest brightness(0.5)
+      const minOpacity = 0.5; // Minimum brightness
+      const maxOpacity = 1; // Maximum brightness
+      const opacity = minOpacity + (maxOpacity - minOpacity) * (6 - duration) / 3;
+      drop.style.opacity = opacity;
+      
+      // Generate random high saturation color
+      const hue = Math.floor(Math.random() * 360); // 0-360 hue
+      const saturation = Math.floor(Math.random() * 21) + 80; // 80-100% saturation
+      const lightness = Math.floor(Math.random() * 21) + 60; // 60-80% lightness
+      const randomColor = `hsl(${hue}, ${saturation}%, ${lightness}%)`;
+      drop.style.color = randomColor;
+      drop.style.textShadow = `0 0 5px ${randomColor}, 0 0 10px ${randomColor}`;
+      
+      matrix.appendChild(drop);
+      
+      // Use animationend event to ensure removal after animation completes (more reliable)
+      const handleAnimationEnd = function() {
+        drop.remove();
+      };
+      drop.addEventListener('animationend', handleAnimationEnd);
+      
+      // Fallback: If animationend event doesn't trigger, use timeout protection
+      // Calculate maximum time: delay(2s) + duration(6s) + buffer(1s) = 9s
+      const maxTimeout = 9000;
+      setTimeout(() => {
+        if (drop.parentNode) {
+          drop.remove();
+        }
+      }, maxTimeout);
+    }
+    
+    // Regularly generate matrix rain (reduced frequency)
+    setInterval(createDrop, 400);
+    // Generate fewer characters on initialization
+    for(let i = 0; i < 10; i++) {
+      setTimeout(() => createDrop(), i * 500);
+    }
+  </script>
+</body>
+</html>

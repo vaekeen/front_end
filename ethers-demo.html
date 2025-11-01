@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <link rel="icon" type="image/png" href="./assets/icon.png">
+  <title>Ethers.js Cyberpunk</title>
+  <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #1a0f0a;
+      --bg-darker: #0f0805;
+      --neon-orange: #ff6600;
+      --neon-orange-bright: #ff8800;
+      --neon-orange-dark: #ff4400;
+      --neon-yellow: #ffaa00;
+      --neon-red-orange: #ff3300;
+      --text-primary: #ffffff;
+      --text-secondary: #b8b8b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Press Start 2P', monospace;
+      background:
+        radial-gradient(ellipse at top, rgba(255, 102, 0, 0.15), transparent),
+        linear-gradient(135deg, var(--bg-dark) 0%, #2a150f 50%, #1f0e08 100%);
+      background-size: 100% 100%, 200% 200%;
+      animation: bgFlow 20s ease-in-out infinite;
+      min-height: 100vh;
+      padding: 20px;
+      color: var(--text-primary);
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    @keyframes bgFlow {
+
+      0%,
+      100% {
+        background-position: 0% 50%;
+      }
+
+      50% {
+        background-position: 100% 50%;
+      }
+    }
+
+    /* 全息网格背景 */
+    .cyber-grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background-image:
+        linear-gradient(rgba(255, 102, 0, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 102, 0, 0.03) 1px, transparent 1px),
+        linear-gradient(rgba(255, 136, 0, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 136, 0, 0.02) 1px, transparent 1px);
+      background-size: 50px 50px, 50px 50px, 200px 200px, 200px 200px;
+      background-position: 0 0, 0 0, 25px 25px, 25px 25px;
+      animation: gridMove 30s linear infinite;
+    }
+
+    @keyframes gridMove {
+      0% {
+        transform: translate(0, 0);
+      }
+
+      100% {
+        transform: translate(50px, 50px);
+      }
+    }
+
+    /* 扫描线效果 */
+    .scanlines::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background: repeating-linear-gradient(to bottom,
+          rgba(255, 102, 0, 0.03) 0px,
+          rgba(255, 102, 0, 0.03) 1px,
+          transparent 2px,
+          transparent 4px);
+      mix-blend-mode: screen;
+    }
+
+    .container {
+      max-width: 700px;
+      margin: 0 auto;
+      background: rgba(26, 15, 10, 0.85);
+      border: 2px solid var(--neon-orange);
+      border-radius: 0;
+      padding: 30px;
+      box-shadow:
+        0 0 20px rgba(255, 102, 0, 0.4),
+        0 0 40px rgba(255, 136, 0, 0.3),
+        inset 0 0 30px rgba(255, 102, 0, 0.1);
+      position: relative;
+      z-index: 10;
+      backdrop-filter: blur(10px);
+    }
+
+    /* 像素风标题 */
+    h1 {
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: clamp(20px, 4vw, 32px);
+      color: var(--neon-orange);
+      text-shadow:
+        0 0 10px var(--neon-orange),
+        0 0 20px var(--neon-orange),
+        0 0 30px var(--neon-yellow);
+      letter-spacing: 2px;
+      animation: titleGlow 3s ease-in-out infinite;
+      image-rendering: pixelated;
+    }
+
+    @keyframes titleGlow {
+
+      0%,
+      100% {
+        text-shadow:
+          0 0 10px var(--neon-orange),
+          0 0 20px var(--neon-orange),
+          0 0 30px var(--neon-yellow);
+      }
+
+      50% {
+        text-shadow:
+          0 0 15px var(--neon-orange-bright),
+          0 0 30px var(--neon-yellow),
+          0 0 40px var(--neon-orange-dark);
+      }
+    }
+
+    /* 状态显示 */
+    .status {
+      padding: 12px;
+      border: 2px solid;
+      margin-bottom: 20px;
+      text-align: center;
+      font-size: 10px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    .status.connected {
+      background: rgba(255, 102, 0, 0.1);
+      border-color: var(--neon-orange);
+      color: var(--neon-orange);
+      box-shadow: 0 0 15px rgba(255, 102, 0, 0.5);
+    }
+
+    .status.disconnected {
+      background: rgba(255, 0, 0, 0.1);
+      border-color: #ff0040;
+      color: #ff0040;
+      box-shadow: 0 0 15px rgba(255, 0, 64, 0.4);
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.7;
+      }
+    }
+
+    /* 信息框 */
+    .info {
+      background: rgba(255, 102, 0, 0.05);
+      border: 1px solid rgba(255, 102, 0, 0.3);
+      color: var(--text-secondary);
+      padding: 15px;
+      margin-bottom: 20px;
+      font-size: 9px;
+      line-height: 1.8;
+      position: relative;
+    }
+
+    .info strong {
+      color: var(--neon-orange);
+      display: block;
+      margin-bottom: 8px;
+      font-size: 10px;
+    }
+
+    #detectionStatus {
+      display: block;
+      margin-top: 8px;
+      font-size: 9px;
+      color: var(--neon-yellow);
+      text-shadow: 0 0 8px var(--neon-yellow);
+    }
+
+    #protocolWarning {
+      margin-top: 12px;
+      padding: 12px;
+      background: rgba(255, 193, 7, 0.1);
+      border: 1px solid rgba(255, 193, 7, 0.5);
+      color: #ffc107;
+      font-size: 9px;
+      line-height: 1.6;
+    }
+
+    #protocolWarning code {
+      background: rgba(0, 0, 0, 0.3);
+      padding: 2px 4px;
+      border: 1px solid rgba(255, 193, 7, 0.3);
+    }
+
+    /* 表单组 */
+    .form-group {
+      margin-bottom: 25px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 10px;
+      font-size: 10px;
+      color: var(--neon-orange);
+      text-shadow: 0 0 8px var(--neon-orange);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    /* 赛博朋克输入框 */
+    input {
+      width: 100%;
+      padding: 12px 15px;
+      background: rgba(0, 0, 0, 0.5);
+      border: 2px solid rgba(255, 102, 0, 0.3);
+      border-radius: 0;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 10px;
+      color: var(--text-primary);
+      transition: all 0.3s;
+      letter-spacing: 1px;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--neon-orange);
+      box-shadow:
+        0 0 10px rgba(255, 102, 0, 0.5),
+        inset 0 0 10px rgba(255, 102, 0, 0.1);
+      background: rgba(255, 102, 0, 0.05);
+    }
+
+    input::placeholder {
+      color: rgba(255, 255, 255, 0.3);
+      font-size: 9px;
+    }
+
+    button {
+      width: 100%;
+      max-width: 320px;
+      height: 60px;
+      font-size: 12px;
+      font-family: 'Press Start 2P', monospace;
+      background: var(--neon-orange);
+      border: 0;
+      color: #fff;
+      letter-spacing: 2px;
+      line-height: 60px;
+      box-shadow: none;
+      outline: transparent;
+      position: relative;
+      display: block;
+      margin: 0 auto 20px auto;
+      cursor: pointer;
+      text-transform: uppercase;
+      image-rendering: pixelated;
+      transition: all 0.3s ease;
+      text-align: center;
+      padding: 0;
+      overflow: hidden;
+      z-index: 1;
+      clip-path: polygon(0% 0%,
+          96.25% 0%,
+          100% 20%,
+          100% 100%,
+          3.75% 100%,
+          0% 80%);
+    }
+
+    button::after {
+      --slice-0: inset(50% 50% 50% 50%);
+      --slice-1: inset(80% -6px 0 0);
+      --slice-2: inset(50% -6px 30% 0);
+      --slice-3: inset(10% -6px 85% 0);
+      --slice-4: inset(40% -6px 43% 0);
+      --slice-5: inset(80% -6px 5% 0);
+
+      content: attr(data-text);
+      display: block;
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--neon-orange-bright);
+      text-shadow: -2px -2px 0px var(--neon-yellow), 2px 2px 0px var(--neon-orange-bright);
+      clip-path: var(--slice-0);
+      line-height: 60px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      text-align: center;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    button:disabled:hover::after {
+      animation: none;
+    }
+
+    button:not(:disabled):hover::after {
+      animation: 1s glitch;
+      animation-timing-function: steps(2, end);
+    }
+
+    button:not(:disabled):hover {
+      transform: translateY(-6px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+      background: var(--neon-orange-bright);
+    }
+
+    button:not(:disabled):active {
+      transform: translateY(-2px);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    @keyframes glitch {
+      0% {
+        clip-path: var(--slice-1);
+        transform: translate(-20px, -10px);
+      }
+
+      10% {
+        clip-path: var(--slice-3);
+        transform: translate(10px, 10px);
+      }
+
+      20% {
+        clip-path: var(--slice-1);
+        transform: translate(-10px, 10px);
+      }
+
+      30% {
+        clip-path: var(--slice-3);
+        transform: translate(0px, 5px);
+      }
+
+      40% {
+        clip-path: var(--slice-2);
+        transform: translate(-5px, 0px);
+      }
+
+      50% {
+        clip-path: var(--slice-3);
+        transform: translate(5px, 0px);
+      }
+
+      60% {
+        clip-path: var(--slice-4);
+        transform: translate(5px, 10px);
+      }
+
+      70% {
+        clip-path: var(--slice-2);
+        transform: translate(-10px, 10px);
+      }
+
+      80% {
+        clip-path: var(--slice-5);
+        transform: translate(20px, -10px);
+      }
+
+      90% {
+        clip-path: var(--slice-1);
+        transform: translate(-10px, 0px);
+      }
+
+      100% {
+        clip-path: var(--slice-1);
+        transform: translate(0);
+      }
+    }
+
+    /* 结果框 */
+    .result {
+      margin-top: 15px;
+      padding: 15px;
+      background: rgba(0, 0, 0, 0.6);
+      border: 2px solid var(--neon-orange);
+      border-radius: 0;
+      word-break: break-all;
+      font-size: 9px;
+      line-height: 1.8;
+      box-shadow:
+        0 0 15px rgba(255, 102, 0, 0.4),
+        inset 0 0 20px rgba(255, 102, 0, 0.1);
+      animation: resultGlow 2s ease-in-out infinite;
+    }
+
+    @keyframes resultGlow {
+
+      0%,
+      100% {
+        box-shadow:
+          0 0 15px rgba(255, 102, 0, 0.4),
+          inset 0 0 20px rgba(255, 102, 0, 0.1);
+      }
+
+      50% {
+        box-shadow:
+          0 0 25px rgba(255, 102, 0, 0.6),
+          inset 0 0 30px rgba(255, 136, 0, 0.2);
+      }
+    }
+
+    .result strong {
+      color: var(--neon-orange);
+      text-shadow: 0 0 8px var(--neon-orange);
+      display: block;
+      margin-bottom: 8px;
+      font-size: 10px;
+    }
+
+    .result a {
+      color: var(--neon-orange);
+      text-decoration: none;
+      text-shadow: 0 0 8px var(--neon-orange);
+    }
+
+    .result a:hover {
+      color: var(--neon-yellow);
+      text-shadow: 0 0 12px var(--neon-yellow);
+    }
+
+    .result small {
+      color: var(--text-secondary);
+      font-size: 8px;
+      display: block;
+      margin-top: 5px;
+    }
+
+    /* 电路线条装饰 */
+    .cyber-lines {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .line {
+      position: absolute;
+      opacity: 0.2;
+      animation: lineMove 10s linear infinite;
+    }
+
+    .line-h {
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--neon-orange), transparent);
+    }
+
+    .line-v {
+      width: 1px;
+      height: 100%;
+      background: linear-gradient(180deg, transparent, var(--neon-yellow), transparent);
+    }
+
+    .line-1 {
+      top: 20%;
+      left: 0;
+      animation-delay: 0s;
+    }
+
+    .line-2 {
+      top: 50%;
+      left: 0;
+      animation-delay: 2s;
+    }
+
+    .line-3 {
+      top: 0;
+      left: 15%;
+      animation-delay: 4s;
+    }
+
+    .line-4 {
+      top: 0;
+      right: 20%;
+      animation-delay: 6s;
+    }
+
+    @keyframes lineMove {
+      0% {
+        opacity: 0;
+        transform: translateX(-100%);
+      }
+
+      50% {
+        opacity: 0.3;
+      }
+
+      100% {
+        opacity: 0;
+        transform: translateX(100vw);
+      }
+    }
+
+    /* 响应式 */
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 18px;
+      }
+
+      button {
+        font-size: 9px;
+        max-width: 100%;
+        height: 50px;
+        line-height: 50px;
+        margin-bottom: 15px;
+      }
+
+      button::after {
+        font-size: 9px;
+        line-height: 50px;
+      }
+
+      input {
+        font-size: 9px;
+      }
+
+      label {
+        font-size: 9px;
+      }
+
+      .info {
+        font-size: 8px;
+      }
+    }
+  </style>
+</head>
+
+<body class="scanlines">
+  <div class="cyber-grid"></div>
+  <div class="cyber-lines">
+    <div class="line line-h line-1"></div>
+    <div class="line line-h line-2"></div>
+    <div class="line line-v line-3"></div>
+    <div class="line line-v line-4"></div>
+  </div>
+
+  <div class="container">
+    <h1>ETHERS.JS</h1>
+
+    <div id="status" class="status disconnected">[WALLET NOT CONNECTED]</div>
+
+    <div class="info">
+      <strong>[INSTRUCTIONS]</strong>
+      Compatible with all EIP-1193 wallets:<br>
+      • MetaMask, Coinbase Wallet, WalletConnect<br>
+      • Trust Wallet, Brave Wallet, Rainbow, etc.<br>
+      <strong>Mobile:</strong> Open MetaMask app → Browser → Enter URL<br>
+      <strong>Desktop:</strong> Browser extension required<br>
+      Connect to a supported network (e.g., Sepolia testnet)<br>
+      All methods use Ethers.js v5.7.2<br><br>
+      <strong>[DETECTION STATUS]</strong>
+      <span id="detectionStatus">Detecting...</span>
+      <div id="protocolWarning" style="display:none;">
+        <strong>[IMPORTANT NOTICE]</strong><br>
+        Detected <code>file://</code> protocol! Web3 wallets cannot work with this protocol.<br>
+        <strong>Please use one of the following methods:</strong><br>
+        • Use Live Server (VS Code extension) to start<br>
+        • Use <code>python -m http.server 8000</code> to start local server<br>
+        • Use <code>npx serve</code> to start<br>
+        • Then access via <code>http://localhost:8000/ethers-demo.html</code>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <button id="connectBtn" onclick="connectWallet()" data-text="[CONNECT WALLET]">[CONNECT WALLET]</button>
+      <div id="mobileWalletOptions" style="display:none; margin-top:15px;">
+        <div style="font-size:8px; color:var(--text-secondary); text-align:center; margin-top:10px; line-height:1.6;">
+          On mobile:<br>
+          • Use MetaMask's browser to access
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>[CURRENT ETH BALANCE]</label>
+      <button id="balanceBtn" onclick="getEthBalance()" disabled data-text="[QUERY ETH BALANCE]">[QUERY ETH
+        BALANCE]</button>
+      <div id="ethBalance" class="result" style="display:none;"></div>
+    </div>
+
+    <div class="form-group">
+      <label>[ERC20 CONTRACT ADDRESS]</label>
+      <input type="text" id="erc20Contract" placeholder="0x..." />
+      <button id="erc20Btn" onclick="getERC20Balance()" disabled data-text="[QUERY ERC20 BALANCE]">[QUERY ERC20
+        BALANCE]</button>
+      <div id="erc20Balance" class="result" style="display:none;"></div>
+    </div>
+
+    <div class="form-group">
+      <label>[MINT CONTRACT ADDRESS]</label>
+      <input type="text" id="mintContract" placeholder="0x..." />
+      <button id="mintBtn" onclick="payToMint()" disabled data-text="[CALL PAYTOMINT() - PAY 0.001 ETH]">[CALL
+        PAYTOMINT() - PAY 0.001 ETH]</button>
+      <div id="mintResult" class="result" style="display:none;"></div>
+    </div>
+  </div>
+
+  <script>
+    let provider = null;
+    let signer = null;
+    let userAddress = null;
+
+    // Detect mobile device
+    function isMobile() {
+      return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
+        (window.innerWidth <= 768 && window.innerHeight <= 1024);
+    }
+
+    // Get mobile platform
+    function getMobilePlatform() {
+      const ua = navigator.userAgent.toLowerCase();
+      if (/iphone|ipad|ipod/.test(ua)) {
+        return 'ios';
+      } else if (/android/.test(ua)) {
+        return 'android';
+      }
+      return 'unknown';
+    }
+
+    // Copy URL to clipboard
+    async function copyToClipboard(text) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } else {
+          // Fallback for older browsers
+          const textArea = document.createElement('textarea');
+          textArea.value = text;
+          textArea.style.position = 'fixed';
+          textArea.style.opacity = '0';
+          document.body.appendChild(textArea);
+          textArea.select();
+          const success = document.execCommand('copy');
+          document.body.removeChild(textArea);
+          return success;
+        }
+      } catch (err) {
+        console.error('Failed to copy:', err);
+        return false;
+      }
+    }
+
+    // Check if MetaMask app is installed (for iOS)
+    function checkMetaMaskInstalled() {
+      return new Promise((resolve) => {
+        // For iOS, we can't reliably detect, so we'll try and catch
+        // For now, just resolve to true and let the deeplink handle it
+        resolve(true);
+      });
+    }
+
+    // Connect wallet
+    async function connectWallet() {
+      try {
+        // Check protocol
+        if (window.location.protocol === 'file:') {
+          alert('❌ Error: Detected file:// protocol!\n\nWeb3 wallets cannot work with file:// protocol.\n\nPlease start the page with an HTTP server:\n\n1. VS Code: Install Live Server extension, right-click file and select "Open with Live Server"\n2. Python: python -m http.server 8000\n3. Node.js: npx serve\n\nThen access via http://localhost:8000');
+          return;
+        }
+
+        // Show waiting prompt
+        document.getElementById('connectBtn').textContent = '[DETECTING WALLET...]';
+        document.getElementById('connectBtn').disabled = true;
+
+        // Detailed wallet detection
+        console.log('=== Wallet Detection Info ===');
+        console.log('Current protocol:', window.location.protocol);
+        console.log('window.ethereum:', typeof window.ethereum, window.ethereum);
+        console.log('window.ethereum?.isMetaMask:', window.ethereum?.isMetaMask);
+        console.log('window.ethereum?.isConnected():', window.ethereum?.isConnected?.());
+        console.log('window.web3:', typeof window.web3, window.web3);
+        console.log('navigator.userAgent:', navigator.userAgent);
+
+        // Direct check, no wait (wallets should inject immediately)
+        let ethereum = window.ethereum;
+
+        // If window.ethereum doesn't exist, try waiting
+        if (!ethereum) {
+          console.log('window.ethereum not found, waiting for injection...');
+          ethereum = await waitForEthereum(3000);
+        }
+
+        if (!ethereum) {
+          // Check if mobile device
+          const isMobileDevice = isMobile();
+          const platform = getMobilePlatform();
+
+          if (isMobileDevice && (platform === 'ios' || platform === 'android')) {
+            // Show mobile wallet options
+            document.getElementById('mobileWalletOptions').style.display = 'block';
+            document.getElementById('connectBtn').textContent = '[CONNECT WALLET]';
+            document.getElementById('connectBtn').disabled = false;
+
+            // Show mobile-specific instructions
+            console.log('Mobile device detected, showing mobile wallet options');
+            // Don't show alert immediately, let user click the button
+            return;
+          }
+
+          // Desktop: Try multiple detection methods
+          const detectionInfo = {
+            windowEthereum: typeof window.ethereum !== 'undefined',
+            windowWeb3: typeof window.web3 !== 'undefined',
+            ethereumIsMetaMask: window.ethereum?.isMetaMask || false,
+            ethereumIsCoinbase: window.ethereum?.isCoinbaseWallet || false,
+            ethereumSelectedAddress: window.ethereum?.selectedAddress || null,
+            ethereumProvider: window.ethereum?.providerVersion || window.ethereum?.providerName || null
+          };
+
+          console.log('Detection result:', detectionInfo);
+
+          alert(`Web3 wallet not detected!\n\nDetection info:\n${JSON.stringify(detectionInfo, null, 2)}\n\nPlease try:\n1. Install a Web3 wallet (MetaMask, Coinbase Wallet, Trust Wallet, etc.)\n2. Refresh the page (Ctrl+F5 for hard refresh)\n3. Ensure wallet extension/app is enabled\n4. Check if browser allows extension to access this page\n5. Check browser console for more info`);
+          document.getElementById('connectBtn').textContent = '[CONNECT WALLET]';
+          document.getElementById('connectBtn').disabled = false;
+          return;
+        }
+
+        // Hide mobile options if wallet detected
+        document.getElementById('mobileWalletOptions').style.display = 'none';
+
+        console.log('Ethereum object detected:', ethereum);
+        console.log('isMetaMask:', ethereum.isMetaMask);
+
+        // Connect using Ethers.js
+        provider = new ethers.providers.Web3Provider(ethereum);
+        document.getElementById('connectBtn').textContent = '[REQUESTING CONNECTION...]';
+
+        // Try multiple ways to get accounts
+        let accounts;
+        try {
+          accounts = await provider.send("eth_requestAccounts", []);
+        } catch (err) {
+          console.error('eth_requestAccounts failed, trying window.ethereum.request:', err);
+          accounts = await ethereum.request({ method: 'eth_requestAccounts' });
+        }
+
+        if (!accounts || accounts.length === 0) {
+          alert('No accounts found, please check if wallet is unlocked');
+          return;
+        }
+
+        signer = provider.getSigner();
+        userAddress = accounts[0];
+
+        updateStatus(true, userAddress);
+        enableButtons();
+        document.getElementById('connectBtn').textContent = '[CONNECTED]';
+        console.log('Wallet connected:', userAddress);
+      } catch (error) {
+        console.error('Connection failed:', error);
+        let errorMsg = error.message || 'Unknown error';
+
+        // Provide friendly error messages
+        if (error.code === 4001) {
+          errorMsg = 'User rejected the connection request';
+        } else if (error.code === -32002) {
+          errorMsg = 'Connection request already pending, please check wallet popup';
+        }
+
+        alert('Connection failed: ' + errorMsg);
+        document.getElementById('connectBtn').textContent = '[CONNECT WALLET]';
+        document.getElementById('connectBtn').disabled = false;
+      }
+    }
+
+    // Query ETH balance
+    async function getEthBalance() {
+      if (!signer || !userAddress) {
+        alert('Please connect wallet first!');
+        return;
+      }
+
+      try {
+        document.getElementById('balanceBtn').textContent = '[QUERYING...]';
+        const balance = await provider.getBalance(userAddress);
+        const balanceInEth = ethers.utils.formatEther(balance);
+        document.getElementById('ethBalance').style.display = 'block';
+        document.getElementById('ethBalance').innerHTML =
+          `<strong>[ETH BALANCE]</strong><br>${balanceInEth} ETH<br><small>(${balance.toString()} Wei)</small>`;
+        console.log('ETH balance:', balanceInEth);
+        document.getElementById('balanceBtn').textContent = '[QUERY ETH BALANCE]';
+      } catch (error) {
+        console.error('Query ETH balance failed:', error);
+        alert('Query failed: ' + error.message);
+        document.getElementById('balanceBtn').textContent = '[QUERY ETH BALANCE]';
+      }
+    }
+
+    // Query ERC20 balance
+    async function getERC20Balance() {
+      if (!signer || !userAddress) {
+        alert('Please connect wallet first!');
+        return;
+      }
+
+      const contractAddress = document.getElementById('erc20Contract').value.trim();
+      if (!contractAddress) {
+        alert('Please enter contract address!');
+        return;
+      }
+
+      try {
+        document.getElementById('erc20Btn').textContent = '[QUERYING...]';
+        // ERC20 standard interface: balanceOf(address)
+        const abi = [
+          "function balanceOf(address owner) view returns (uint256)",
+          "function decimals() view returns (uint8)",
+          "function symbol() view returns (string)"
+        ];
+
+        const contract = new ethers.Contract(contractAddress, abi, provider);
+
+        const [balance, decimals, symbol] = await Promise.all([
+          contract.balanceOf(userAddress),
+          contract.decimals().catch(() => 18), // Default 18 decimals
+          contract.symbol().catch(() => 'TOKEN') // Default symbol
+        ]);
+
+        const formattedBalance = ethers.utils.formatUnits(balance, decimals);
+
+        document.getElementById('erc20Balance').style.display = 'block';
+        document.getElementById('erc20Balance').innerHTML =
+          `<strong>[ERC20 BALANCE]</strong><br>${formattedBalance} ${symbol}<br><small>Contract: ${contractAddress}</small>`;
+        console.log('ERC20 balance:', formattedBalance, symbol);
+        document.getElementById('erc20Btn').textContent = '[QUERY ERC20 BALANCE]';
+      } catch (error) {
+        console.error('Query ERC20 balance failed:', error);
+        alert('Query failed: ' + error.message);
+        document.getElementById('erc20Balance').style.display = 'block';
+        document.getElementById('erc20Balance').innerHTML =
+          `<strong>[ERROR]</strong><br>${error.message}`;
+        document.getElementById('erc20Btn').textContent = '[QUERY ERC20 BALANCE]';
+      }
+    }
+
+    // Call payToMint() method, pay 0.001 ETH
+    async function payToMint() {
+      if (!signer || !userAddress) {
+        alert('Please connect wallet first!');
+        return;
+      }
+
+      const contractAddress = document.getElementById('mintContract').value.trim();
+      if (!contractAddress) {
+        alert('Please enter contract address!');
+        return;
+      }
+
+      try {
+        // payToMint() method, requires 0.001 ETH payment
+        const abi = [
+          "function payToMint() payable"
+        ];
+
+        const contract = new ethers.Contract(contractAddress, abi, signer);
+
+        const mintPrice = ethers.utils.parseEther("0.001"); // 0.001 ETH
+
+        // Send transaction
+        document.getElementById('mintResult').style.display = 'block';
+        document.getElementById('mintResult').innerHTML = '<strong>[SENDING]</strong><br>Sending transaction, please confirm...';
+        document.getElementById('mintBtn').textContent = '[SENDING...]';
+        document.getElementById('mintBtn').disabled = true;
+
+        const tx = await contract.payToMint({
+          value: mintPrice // Pay 0.001 ETH
+        });
+
+        document.getElementById('mintResult').innerHTML =
+          `<strong>[TRANSACTION SENT]</strong><br>Transaction hash: ${tx.hash}<br>Waiting for confirmation...`;
+
+        console.log('Transaction hash:', tx.hash);
+
+        // Wait for transaction confirmation
+        const receipt = await tx.wait();
+
+        document.getElementById('mintResult').innerHTML =
+          `<strong>[✅ TRANSACTION SUCCESS]</strong><br>
+          Transaction hash: <a href="https://etherscan.io/tx/${receipt.transactionHash}" target="_blank">${receipt.transactionHash}</a><br>
+          Block number: ${receipt.blockNumber}<br>
+          Gas used: ${receipt.gasUsed.toString()}`;
+
+        console.log('Transaction confirmed:', receipt);
+        document.getElementById('mintBtn').textContent = '[CALL PAYTOMINT() - PAY 0.001 ETH]';
+        document.getElementById('mintBtn').disabled = false;
+      } catch (error) {
+        console.error('Call payToMint failed:', error);
+        document.getElementById('mintResult').style.display = 'block';
+        document.getElementById('mintResult').innerHTML =
+          `<strong>[❌ TRANSACTION FAILED]</strong><br>${error.message}`;
+        alert('Call failed: ' + error.message);
+        document.getElementById('mintBtn').textContent = '[CALL PAYTOMINT() - PAY 0.001 ETH]';
+        document.getElementById('mintBtn').disabled = false;
+      }
+    }
+
+    // Update connection status
+    function updateStatus(connected, address) {
+      const statusEl = document.getElementById('status');
+      if (connected) {
+        statusEl.className = 'status connected';
+        statusEl.textContent = `[CONNECTED] ${address.substring(0, 6)}...${address.substring(38)}`;
+      } else {
+        statusEl.className = 'status disconnected';
+        statusEl.textContent = '[WALLET NOT CONNECTED]';
+      }
+    }
+
+    // Enable buttons
+    function enableButtons() {
+      document.getElementById('balanceBtn').disabled = false;
+      document.getElementById('erc20Btn').disabled = false;
+      document.getElementById('mintBtn').disabled = false;
+    }
+
+    // Wait for wallet injection (max 3 seconds)
+    async function waitForEthereum(maxWait = 3000) {
+      if (typeof window.ethereum !== 'undefined') {
+        return window.ethereum;
+      }
+
+      return new Promise((resolve) => {
+        const startTime = Date.now();
+        const checkInterval = setInterval(() => {
+          if (typeof window.ethereum !== 'undefined') {
+            clearInterval(checkInterval);
+            resolve(window.ethereum);
+          } else if (Date.now() - startTime > maxWait) {
+            clearInterval(checkInterval);
+            resolve(null);
+          }
+        }, 100);
+      });
+    }
+
+    // Check protocol
+    function checkProtocol() {
+      const protocol = window.location.protocol;
+      const warningEl = document.getElementById('protocolWarning');
+
+      if (protocol === 'file:') {
+        if (warningEl) {
+          warningEl.style.display = 'block';
+        }
+        console.warn('⚠️ Detected file:// protocol, Web3 wallets may not work properly!');
+        return false;
+      }
+
+      if (warningEl) {
+        warningEl.style.display = 'none';
+      }
+      return true;
+    }
+
+    // Real-time wallet detection status
+    function updateDetectionStatus() {
+      const statusEl = document.getElementById('detectionStatus');
+      if (!statusEl) return;
+
+      // Check protocol first
+      const isProtocolOK = checkProtocol();
+
+      if (!isProtocolOK) {
+        statusEl.innerHTML = '❌ Using file:// protocol, Web3 wallets cannot work! Please use HTTP server';
+        statusEl.style.color = '#ff0040';
+        return;
+      }
+
+      if (typeof window.ethereum !== 'undefined') {
+        const isMetaMask = window.ethereum.isMetaMask || false;
+        const isCoinbase = window.ethereum.isCoinbaseWallet || false;
+        const providerName = window.ethereum.providerName ||
+          (isMetaMask ? 'MetaMask' :
+            isCoinbase ? 'Coinbase Wallet' :
+              window.ethereum.constructor?.name || 'Web3 Wallet');
+        statusEl.innerHTML = `✅ Web3 wallet detected (${providerName})`;
+        statusEl.style.color = '#ff6600';
+      } else {
+        statusEl.innerHTML = '❌ Web3 wallet not detected, please install and enable a wallet';
+        statusEl.style.color = '#ff0040';
+      }
+    }
+
+    // Check if connected when page loads
+    window.addEventListener('load', async () => {
+      // Check protocol first
+      checkProtocol();
+
+      // Show mobile wallet options if on mobile and no wallet detected
+      if (isMobile() && typeof window.ethereum === 'undefined') {
+        const platform = getMobilePlatform();
+        if (platform === 'ios' || platform === 'android') {
+          document.getElementById('mobileWalletOptions').style.display = 'block';
+        }
+      }
+
+      // Update detection status immediately
+      updateDetectionStatus();
+
+      // Continuous detection (check every 500ms, 10 times total)
+      let checkCount = 0;
+      const checkInterval = setInterval(() => {
+        updateDetectionStatus();
+        checkCount++;
+        if (checkCount >= 10) {
+          clearInterval(checkInterval);
+        }
+      }, 500);
+
+      // Wait for wallet injection
+      const ethereum = await waitForEthereum(5000); // Increased to 5 seconds
+      clearInterval(checkInterval);
+      updateDetectionStatus();
+
+      if (ethereum) {
+        try {
+          provider = new ethers.providers.Web3Provider(ethereum);
+          const accounts = await provider.listAccounts();
+          if (accounts.length > 0) {
+            signer = provider.getSigner();
+            userAddress = accounts[0];
+            updateStatus(true, userAddress);
+            enableButtons();
+          }
+        } catch (error) {
+          console.log('No connected wallet detected:', error);
+        }
+      } else {
+        console.log('Wallet injection timeout, please refresh page or click connect button');
+        // Add manual refresh hint
+        const statusEl = document.getElementById('detectionStatus');
+        if (statusEl) {
+          statusEl.innerHTML += '<br><small>💡 Tip: If wallet is installed, try hard refresh (Ctrl+F5)</small>';
+        }
+      }
+    });
+  </script>
+</body>
+
+</html>
